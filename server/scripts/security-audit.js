@@ -34,7 +34,7 @@ process.env.ARGON2_PASSES = '2';
 
 const { initDatabase, closeDatabase, getDatabase } = require('../database/database');
 const { hashPasscode, validatePasscodePolicy } = require('../services/security');
-const { createApp } = require('../server');
+const { createApp } = require('../index');
 const { config } = require('../config/environment');
 
 function extractCookie(response) {

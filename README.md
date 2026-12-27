@@ -91,7 +91,7 @@ secret-vault/
 │       ├── storage.js              # Served ONLY via auth-gated /private-assets/
 │       └── ui.js
 ├── server/
-│   ├── server.js
+│   ├── index.js
 │   ├── config/environment.js
 │   ├── database/
 │   │   ├── database.js
