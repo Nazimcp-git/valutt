@@ -1,0 +1,26 @@
+{
+  "name": "secret-vault",
+  "version": "2.0.0",
+  "description": "Disguised editorial blog with a hardened, server-side authenticated private cloud vault backed by ImageKit.io, SQLite, and Argon2id.",
+  "main": "server/server.js",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "setup-passcode": "node server/scripts/setup-passcode.js",
+    "recover-passcode": "node server/scripts/setup-passcode.js --recover",
+    "audit:security": "node server/scripts/security-audit.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2"
+  }
+}

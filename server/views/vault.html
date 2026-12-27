@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Private Archive — Atelier</title>
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/private-assets/css/dashboard.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="vault-body">
+  <div class="vault-shell">
+    <aside class="vault-sidebar" id="vaultSidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-emblem" aria-hidden="true"></span>
+        <div>
+          <strong>Secret Vault</strong>
+          <span>Private Archive</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Vault navigation">
+        <p class="nav-group-label">Workspace</p>
+        <button type="button" class="side-link is-active" data-view="dashboard">Dashboard</button>
+        <button type="button" class="side-link" data-view="all">All Files</button>
+        <button type="button" class="side-link" data-view="recent">Recently Uploaded</button>
+        <button type="button" class="side-link" data-view="favorites">Favorites</button>
+
+        <p class="nav-group-label">Library</p>
+        <button type="button" class="side-link" data-view="documents">Documents</button>
+        <button type="button" class="side-link" data-view="images">Images</button>
+        <button type="button" class="side-link" data-view="videos">Videos</button>
+        <button type="button" class="side-link" data-view="notes">Text Notes</button>
+        <button type="button" class="side-link" data-view="folders">Folders</button>
+        <button type="button" class="side-link" data-view="trash">Trash</button>
+
+        <p class="nav-group-label">System</p>
+        <button type="button" class="side-link" data-view="storage">Storage Stats</button>
+        <button type="button" class="side-link" data-view="settings">Settings &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-quota">
+        <div class="quota-row">
+          <span>Storage</span>
+          <strong id="sidebarQuotaText">0 B / 10 GB</strong>
+        </div>
+        <progress id="sidebarQuotaBar" class="quota-progress" value="0" max="100"></progress>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-danger-outline btn-block btn-sm" id="logoutBtn">Lock &amp; Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="vault-main">
+      <header class="vault-topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-icon mobile-menu-btn is-hidden" id="mobileMenuBtn" aria-label="Toggle sidebar">Menu</button>
+          <div>
+            <h1 id="viewTitle">Dashboard</h1>
+            <p class="topbar-sub" id="viewSubtitle">Encrypted session active</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <input type="search" id="vaultSearchInput" class="vault-search" placeholder="Search files..." aria-label="Search vault files">
+          <button type="button" class="btn btn-secondary btn-sm" id="newNoteQuickBtn">New Note</button>
+          <button type="button" class="btn btn-gold btn-sm" id="uploadTriggerBtn">Upload File</button>
+          <input type="file" id="hiddenFileInput" class="is-hidden" aria-label="Select file to upload">
+        </div>
+      </header>
+
+      <div class="vault-content">
+        <!-- Dashboard Overview -->
+        <section id="sectionDashboard" class="vault-section">
+          <div class="stats-grid" id="dashboardStatsGrid"></div>
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>10 GB Vault Storage Quota</h2>
+              <span class="badge-pill" id="driverBadge">imagekit</span>
+            </div>
+            <progress id="dashboardQuotaBar" class="quota-progress" value="0" max="100"></progress>
+            <div class="quota-meta">
+              <span id="dashboardQuotaDetail">Calculating usage from server...</span>
+              <span id="dashboardQuotaRemaining"></span>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Recent Uploads</h2>
+              <button type="button" class="btn-icon" id="goAllFilesBtn">View All</button>
+            </div>
+            <div id="dashboardRecentList"></div>
+          </div>
+        </section>
+
+        <!-- File Explorer Section (All, Documents, Images, Videos, Favorites, Recent, Trash, Folder Contents) -->
+        <section id="sectionFiles" class="vault-section is-hidden">
+          <div class="toolbar-row">
+            <div class="toolbar-left">
+              <select id="folderFilterSelect" class="vault-select" aria-label="Filter by folder">
+                <option value="">All folders</option>
+                <option value="root">Unfiled (Root)</option>
+              </select>
+              <span class="muted-vault" id="fileCountLabel">0 items</span>
+            </div>
+            <button type="button" class="btn-icon" id="refreshFilesBtn">Refresh</button>
+          </div>
+          <div class="dropzone" id="uploadDropzone">
+            <p><strong>Drop a file here</strong> or click Upload File — validated server-side before storing privately.</p>
+          </div>
+          <div id="filesContainer" class="file-grid"></div>
+        </section>
+
+        <!-- Folders Management -->
+        <section id="sectionFolders" class="vault-section is-hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Create Folder</h2>
+            </div>
+            <form id="createFolderForm" class="inline-form">
+              <input type="text" id="newFolderName" class="vault-input" placeholder="e.g., Tax Records 2026" maxlength="80" required>
+              <button type="submit" class="btn btn-gold btn-sm">Create Folder</button>
+            </form>
+          </div>
+          <div class="folder-grid" id="foldersContainer"></div>
+        </section>
+
+        <!-- Secure TXT Notes -->
+        <section id="sectionNotes" class="vault-section is-hidden">
+          <div class="notes-layout">
+            <div class="panel-card notes-sidebar-card">
+              <div class="panel-header">
+                <h2>Private TXT Notes</h2>
+                <button type="button" class="btn btn-gold btn-sm" id="createNoteBtn">+ New</button>
+              </div>
+              <div id="notesList" class="notes-list"></div>
+            </div>
+            <div class="panel-card notes-editor-card">
+              <form id="noteEditorForm">
+                <div class="panel-header">
+                  <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Note title..." maxlength="110" required>
+                  <div class="editor-actions">
+                    <button type="button" class="btn-icon is-hidden" id="noteDownloadBtn">Download .txt</button>
+                    <button type="button" class="btn-icon btn-danger-text is-hidden" id="noteTrashBtn">Trash</button>
+                    <button type="submit" class="btn btn-gold btn-sm" id="noteSaveBtn">Save Note</button>
+                  </div>
+                </div>
+                <textarea id="noteContentInput" class="note-textarea" placeholder="Write private plain-text notes here. Stored securely as private .txt files and rendered safely to prevent XSS." required></textarea>
+                <div class="note-meta-bar">
+                  <span id="noteStatusText">Ready to create a new private note</span>
+                  <span id="noteSizeText">0 B / 2 MB max</span>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Storage Statistics -->
+        <section id="sectionStorage" class="vault-section is-hidden">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Server-Verified Storage Usage</h2>
+              <button type="button" class="btn-icon" id="refreshStorageBtn">Recalculate</button>
+            </div>
+            <progress id="storagePageQuotaBar" class="quota-progress" value="0" max="100"></progress>
+            <div class="quota-meta">
+              <span id="storageSummaryText">Loading...</span>
+              <span id="storagePercentText">0%</span>
+            </div>
+          </div>
+          <div class="stats-grid" id="storageBreakdownGrid"></div>
+          <div class="panel-card">
+            <h2>Quota &amp; File Security Policy</h2>
+            <ul class="policy-list" id="storagePolicyList"></ul>
+          </div>
+        </section>
+
+        <!-- Settings & Security Audit -->
+        <section id="sectionSettings" class="vault-section is-hidden">
+          <div class="panel-card">
+            <h2>Change Master Passcode</h2>
+            <p class="muted-vault">Requires your existing passcode. Changing it re-hashes with Argon2id and immediately revokes all active sessions.</p>
+            <form id="changePasscodeForm" class="stacked-form" autocomplete="off">
+              <label class="field-label" for="currentPasscodeInput">Current Passcode</label>
+              <input type="password" id="currentPasscodeInput" class="vault-input" autocomplete="current-password" required>
+
+              <label class="field-label" for="newPasscodeInput">New Passcode (min 12 chars, passphrases welcome)</label>
+              <input type="password" id="newPasscodeInput" class="vault-input" minlength="12" autocomplete="new-password" required>
+
+              <label class="field-label" for="confirmPasscodeInput">Confirm New Passcode</label>
+              <input type="password" id="confirmPasscodeInput" class="vault-input" minlength="12" autocomplete="new-password" required>
+
+              <div class="form-error is-hidden" id="passcodeChangeError" role="alert"></div>
+              <div class="form-success is-hidden" id="passcodeChangeSuccess" role="status"></div>
+              <div>
+                <button type="submit" class="btn btn-gold" id="changePasscodeBtn">Update Passcode &amp; Re-authenticate</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Recent Security Events</h2>
+              <button type="button" class="btn-icon" id="refreshEventsBtn">Refresh Log</button>
+            </div>
+            <div class="table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Severity</th>
+                    <th>IP</th>
+                    <th>Route</th>
+                  </tr>
+                </thead>
+                <tbody id="securityEventsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Authenticated Preview Modal -->
+  <div class="modal-backdrop is-hidden" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-card modal-preview">
+      <button type="button" class="modal-close" id="previewCloseBtn" aria-label="Close preview">&times;</button>
+      <h2 id="previewTitle">Preview</h2>
+      <p class="muted-vault" id="previewMeta"></p>
+      <div id="previewStage" class="preview-stage"></div>
+      <div class="preview-actions">
+        <button type="button" class="btn btn-gold btn-sm" id="previewDownloadBtn">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename / Move Modal -->
+  <div class="modal-backdrop is-hidden" id="fileEditModal" role="dialog" aria-modal="true" aria-labelledby="fileEditTitle">
+    <div class="modal-card modal-vault">
+      <button type="button" class="modal-close" id="fileEditCloseBtn" aria-label="Close dialog">&times;</button>
+      <h2 id="fileEditTitle">Edit File</h2>
+      <form id="fileEditForm" class="stacked-form">
+        <label class="field-label" for="editFileNameInput">Display Name</label>
+        <input type="text" id="editFileNameInput" class="vault-input" maxlength="140" required>
+        <label class="field-label" for="editFileFolderSelect">Folder</label>
+        <select id="editFileFolderSelect" class="vault-select"></select>
+        <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="/js/ui.js"></script>
+  <script src="/private-assets/js/storage.js"></script>
+  <script src="/private-assets/js/file-manager.js"></script>
+  <script src="/private-assets/js/notes.js"></script>
+  <script src="/private-assets/js/dashboard.js"></script>
+</body>
+</html>
